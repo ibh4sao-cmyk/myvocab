@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#047857">
+<title>MyVocab 🐸</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyVocab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TRANG CHỦ ============ -->
+  <section class="screen" id="screen-home">
+    <div class="top">
+      <span class="pill streak" title="Chuỗi ngày học">🔥 <span id="streak">0</span> ngày</span>
+      <span class="top-right">
+        <span class="pill lvl" id="lvl" data-go="closet" title="Cấp độ"></span>
+        <span class="pill xp" title="Điểm kinh nghiệm">⭐ <span id="xp">0</span> XP</span>
+        <button class="pill gear" id="btn-settings" title="Cài đặt">⚙️</button>
+      </span>
+    </div>
+    <div class="mascot">
+      <div class="face">🐸</div>
+      <div class="bubble" id="mascot-text">Chào anh!</div>
+    </div>
+
+    <div class="card hero">
+      <div class="big">📅 Hôm nay</div>
+      <div class="today-stats" id="today-stats">
+        <div><b id="td-due">0</b><span>từ cần ôn</span></div>
+        <div><b id="td-lessons">0</b><span>bài đã xong</span></div>
+        <div><b id="td-min">0'</b><span>ôn ước tính</span></div>
+      </div>
+      <div class="muted" id="today-summary">Chưa có từ nào. Nạp Excel để bắt đầu nhé!</div>
+      <button class="btn primary" id="btn-continue">▶️ Học tiếp</button>
+      <button class="btn soft on-hero" id="btn-study">🔁 Ôn tập hôm nay</button>
+    </div>
+    <div class="card tree-card" id="home-tree" data-go="closet"></div>
+    <div class="nav-row">
+      <button class="nav-btn" data-go="map">🗺️<span>Lộ trình</span></button>
+      <button class="nav-btn" data-go="stats">📈<span>Tiến độ</span></button>
+      <button class="nav-btn" data-go="closet" id="nav-closet">🎒<span>Tủ đồ</span></button>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div class="big">📚 Chủ đề</div>
+        <span class="muted" id="total-words"></span>
+      </div>
+      <div id="topic-list"></div>
+      <button class="btn soft" data-go="add">＋ Nạp Excel / Thêm từ</button>
+    </div>
+  </section>
+
+  <!-- ============ THÊM TỪ ============ -->
+  <section class="screen" id="screen-add">
+    <div class="top"><button class="link" data-go="home">← Quay lại</button><span class="big">Thêm từ</span><span></span></div>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file-input" accept=".xlsx,.xls,.csv" multiple hidden>
+      <div class="drop-icon">📂</div>
+      <b>Kéo thả file Excel vào đây</b>
+      <span class="muted">hoặc bấm để chọn · được chọn nhiều file · mỗi sheet = 1 chủ đề</span>
+    </label>
+    <div id="import-result"></div>
+
+    <div class="card">
+      <div class="big">✍️ Thêm thủ công</div>
+      <form id="add-form" autocomplete="off">
+        <input class="input" id="add-word" placeholder="Từ tiếng Anh, ví dụ: resilient" required>
+        <input class="input" id="add-meaning" placeholder="Nghĩa tiếng Việt (có thể bỏ trống)">
+        <input class="input" id="add-note" placeholder="Ghi chú riêng (tuỳ chọn)">
+        <select class="input" id="add-topic"></select>
+        <input class="input hidden" id="add-new-topic" placeholder="Tên chủ đề mới">
+        <button class="btn primary" type="submit">Lưu từ 🎉</button>
+      </form>
+    </div>
+    <p class="muted center">Mẹo: cột bắt buộc là <b>Word</b>, cột tuỳ chọn là <b>Meaning</b> và <b>Note</b>. Sheet có tên bắt đầu bằng dấu _ sẽ bị bỏ qua.</p>
+  </section>
+
+  <!-- ============ CHI TIẾT CHỦ ĐỀ ============ -->
+  <section class="screen" id="screen-topic">
+    <div class="top"><button class="link" data-go="home">← Quay lại</button><span class="big" id="topic-title"></span><button class="link" id="btn-topic-menu">⋯</button></div>
+    <div class="topic-actions hidden" id="topic-menu">
+      <button class="btn soft small" id="btn-rename-topic">✏️ Đổi tên</button>
+      <button class="btn danger small" id="btn-delete-topic">🗑️ Xoá chủ đề</button>
+    </div>
+    <div class="muted center" id="topic-sub"></div>
+    <div id="lesson-list"></div>
+    <button class="btn soft small" id="btn-toggle-words">📋 Xem danh sách từ</button>
+    <div class="hidden" id="word-section">
+    <button class="btn soft small" id="btn-enrich-topic">✨ Tự lấy phiên âm, ví dụ, cụm từ cho cả chủ đề</button>
+    <div class="enrich-progress hidden" id="enrich-progress"><div class="bar"><i id="enrich-bar" style="width:0%"></i></div><span class="muted" id="enrich-text"></span></div>
+    <input class="input" id="word-search" placeholder="🔎 Tìm từ...">
+    <div id="word-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ BÀI HỌC ============ -->
+  <section class="screen" id="screen-lesson">
+    <div class="top"><button class="link" id="ls-back">← Chủ đề</button><span class="big" id="ls-title"></span><span style="width:60px"></span></div>
+    <div class="muted center" id="ls-topic"></div>
+    <div class="card">
+      <div id="ls-stages"></div>
+      <button class="btn primary" id="ls-start">Bắt đầu</button>
+      <p class="muted center" id="ls-rule"></p>
+    </div>
+    <div class="card">
+      <div class="big">🆕 Từ mới <span class="muted" id="ls-new-count"></span></div>
+      <div id="ls-new"></div>
+      <div class="big" style="margin-top:14px">🔁 Ôn lại <span class="muted" id="ls-rev-count"></span></div>
+      <div id="ls-rev"></div>
+    </div>
+  </section>
+
+  <!-- ============ KIỂM TRA CUỐI CHỦ ĐỀ ============ -->
+  <section class="screen" id="screen-exam">
+    <div class="top"><button class="link" id="ex-back">← Chủ đề</button><span class="big">📝 Thi cuối chủ đề</span><span style="width:60px"></span></div>
+    <div class="muted center" id="ex-topic"></div>
+    <div class="card">
+      <div class="ex-stars" id="ex-stars"></div>
+      <div id="ex-stages"></div>
+      <button class="btn primary" id="ex-start">Bắt đầu</button>
+      <p class="muted center" id="ex-rule"></p>
+    </div>
+    <div class="card muted">💡 Số câu tùy độ lớn chủ đề: đến 15 từ thi 16 câu, 16–25 từ thi 21 câu, chủ đề lớn hơn thi 34 câu. Đề lấy từ toàn bộ chủ đề, ưu tiên những từ anh hay sai. Sao thi cuối nhiều hơn bài thường: chủ đề thường 5/7/8⭐, BASELINE và TOP 8/10/12⭐.</div>
+  </section>
+
+  <!-- ============ HỌC FLASHCARD ============ -->
+  <section class="screen" id="screen-study">
+    <div class="top">
+      <button class="link" id="st-quit">✖</button>
+      <div class="st-counts"><span class="c-new" title="Từ mới" id="st-new">0</span><span class="c-learn" title="Đang học" id="st-learn">0</span><span class="c-rev" title="Ôn tập" id="st-rev">0</span></div>
+      <span style="width:30px"></span>
+    </div>
+    <div class="st-progress"><i id="st-bar"></i></div>
+
+    <div class="card flashcard" id="flashcard">
+      <span class="fc-tag" id="fc-tag"></span>
+      <div class="fc-word" id="fc-word"></div>
+      <div class="fc-ipa" id="fc-ipa"></div>
+      <div class="d-sound fc-sound">
+        <button class="icon-btn" id="fc-speak" title="Nghe (phím R)">🔊</button>
+        <button class="icon-btn" id="fc-slow" title="Nghe chậm">🐢</button>
+      </div>
+      <div class="fc-hint" id="fc-hint">🤔 Nghĩ ra nghĩa trong đầu rồi hãy lật thẻ nhé</div>
+      <div class="fc-back hidden" id="fc-back">
+        <div class="fc-meaning" id="fc-meaning"></div>
+        <div class="muted" id="fc-note"></div>
+        <div id="fc-example"></div>
+        <div id="fc-col"></div>
+      </div>
+    </div>
+    <div class="fc-react" id="fc-react"></div>
+
+    <button class="btn primary" id="fc-flip">Lật thẻ 🔄 <small>(phím cách)</small></button>
+    <div class="grades hidden" id="fc-grades">
+      <button class="g0" data-grade="0">😵 Quên<small></small></button>
+      <button class="g1" data-grade="1">😬 Khó<small></small></button>
+      <button class="g2" data-grade="2">🙂 Được<small></small></button>
+      <button class="g3" data-grade="3">😎 Dễ<small></small></button>
+    </div>
+    <p class="muted center kbd-hint">Phím tắt: Space lật thẻ · 1 2 3 4 chấm điểm · R nghe lại</p>
+  </section>
+
+  <!-- ============ KẾT THÚC BUỔI ============ -->
+  <section class="screen" id="screen-summary">
+    <div class="sum-hero">🎉🐸🎉</div>
+    <div class="sum-title" id="sum-title">Xong rồi!</div>
+    <div class="stats-grid">
+      <div class="stat"><b id="sum-cards">0</b><span>thẻ đã học</span></div>
+      <div class="stat"><b id="sum-new">0</b><span>từ mới</span></div>
+      <div class="stat"><b id="sum-acc">0%</b><span>nhớ đúng</span></div>
+      <div class="stat"><b id="sum-time">0'</b><span>thời gian</span></div>
+    </div>
+    <div class="card" id="sum-hard"></div>
+    <button class="btn primary hidden" id="sum-next"></button>
+    <button class="btn soft" data-go="home">Về trang chủ</button>
+  </section>
+
+  <!-- ============ SƠ ĐỒ LỘ TRÌNH ============ -->
+  <section class="screen" id="screen-map">
+    <div class="top"><button class="link" data-go="home">← Trang chủ</button><span class="big">🗺️ Lộ trình</span><span style="width:60px"></span></div>
+    <div class="ov">
+      <div><b id="map-pct">0%</b><span>lộ trình</span></div>
+      <div><b id="map-learned">0</b><span>từ đã học</span></div>
+      <div><b id="map-lessons">0/0</b><span>bài xong</span></div>
+    </div>
+    <div class="bigbar"><i id="map-bar"></i></div>
+    <div class="muted center map-eta" id="map-eta"></div>
+    <div id="map-stars"></div>
+    <div id="map-body"></div>
+  </section>
+
+  <!-- ============ TIẾN ĐỘ ============ -->
+  <section class="screen" id="screen-stats">
+    <div class="top"><button class="link" data-go="home">← Trang chủ</button><span class="big">📈 Tiến độ</span><span style="width:60px"></span></div>
+    <div class="card goal-card">
+      <div class="ring" id="pg-ring"><div><b id="pg-ring-num">0/1</b><small>bài hôm nay</small></div></div>
+      <div><div class="big">🎯 Mục tiêu ngày</div><div class="muted" id="pg-goal-text"></div></div>
+    </div>
+    <div class="ov4" id="pg-sum"></div>
+    <div class="card"><div class="big">🗺️ Toàn bộ lộ trình</div><div id="pg-grid"></div>
+      <div class="muted legend">🟩 xong · 🟧 đang học · ⬜ chưa mở</div></div>
+    <div class="card"><div class="big">📊 7 ngày qua</div><div class="muted" id="pg-week-note"></div><div class="bars" id="pg-week"></div></div>
+    <div class="card"><div class="big">🗓️ Lịch ôn 7 ngày tới</div><div class="bars" id="pg-next"></div></div>
+    <div class="card"><div class="big">💀 Từ hay sai nhất</div><div id="pg-hard"></div>
+      <button class="btn soft small" id="pg-hard-btn">🔁 Ôn riêng các từ này</button></div>
+  </section>
+
+  <!-- ============ KIỂM TRA ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="top">
+      <button class="link" id="qz-quit">✖</button>
+      <span class="qz-level" id="qz-level"></span>
+      <span class="qz-meta"><span id="qz-wrong">❌ 0</span> · <span id="qz-count">1/16</span></span>
+    </div>
+    <div class="st-progress"><i id="qz-bar"></i></div>
+    <div class="qz-time"><div class="qz-time-track"><i id="qz-time-bar"></i></div><span id="qz-timer">60s</span></div>
+    <div class="card qz-card">
+      <div class="qz-type" id="qz-type"></div>
+      <div class="qz-prompt" id="qz-prompt"></div>
+      <div class="qz-listen hidden" id="qz-listen">
+        <button class="icon-btn big" id="qz-play" title="Nghe lại">🔊</button>
+        <button class="icon-btn big" id="qz-slow" title="Nghe chậm">🐢</button>
+        <div class="muted" id="qz-replay-left"></div>
+      </div>
+      <div class="qz-hint-box" id="qz-hint-box"></div>
+    </div>
+    <div id="qz-options"></div>
+    <form class="hidden" id="qz-typing" autocomplete="off">
+      <input class="input qz-input" id="qz-input" placeholder="Gõ câu trả lời rồi bấm Enter" autocapitalize="off" spellcheck="false">
+      <button class="btn primary" type="submit">Trả lời</button>
+    </form>
+    <div id="qz-feedback"></div>
+    <div class="row-gap">
+      <button class="btn soft small" id="qz-hint">💡 Gợi ý</button>
+      <button class="btn primary small hidden" id="qz-next">Câu tiếp ➜</button>
+    </div>
+  </section>
+
+  <!-- ============ KẾT QUẢ KIỂM TRA ============ -->
+  <section class="screen" id="screen-quizresult">
+    <div class="sum-hero" id="qr-icon">🎉</div>
+    <div class="sum-title" id="qr-title"></div>
+    <p class="muted center" id="qr-sub"></p>
+    <div class="cheer" id="qr-cheer"></div>
+    <button class="btn primary hidden" id="qr-next"></button>
+    <button class="btn soft" id="qr-retry">🔁 Làm lại</button>
+    <button class="btn soft" id="qr-back">← Về bài học</button>
+    <div class="card" id="qr-wrong"></div>
+  </section>
+
+  <!-- ============ CÀI ĐẶT ============ -->
+  <!-- ============ TỦ ĐỒ CỦA ẾCH ============ -->
+  <section class="screen" id="screen-closet">
+    <div class="top"><button class="link" data-go="home">← Quay lại</button><span class="big">🎒 Tủ đồ của Ếch</span><span></span></div>
+    <div class="card" id="cl-tree"></div>
+    <div class="card cl-level" id="cl-level"></div>
+    <div class="card"><div class="big">🎁 Quà theo cấp độ</div><div id="cl-items"></div></div>
+    <div class="card"><div class="big">🧰 Quà từ rương sao</div><div class="cl-grid" id="cl-chests"></div></div>
+    <div class="card"><div class="big">🏅 Huy hiệu</div><div class="cl-grid" id="cl-badges"></div></div>
+  </section>
+  <div class="modal hidden" id="reward-modal">
+    <div class="modal-box reward-box">
+      <div class="rw-icon" id="rw-icon">🎁</div>
+      <div class="rw-title" id="rw-title"></div>
+      <div class="rw-line1" id="rw-line1"></div>
+      <div class="rw-line" id="rw-line"></div>
+      <div class="rw-tree" id="rw-tree"></div>
+      <div class="rw-teaser" id="rw-teaser"></div>
+      <button class="btn primary" onclick="Rewards.closePopup()">Tuyệt vời, học tiếp! 🐸</button>
+    </div>
+  </div>
+  <div class="modal hidden" id="settings-modal">
+    <div class="modal-box">
+      <div class="big">⚙️ Cài đặt</div>
+      <p class="muted">Mỗi bài học gồm 8 từ mới + 5 từ ôn (3 từ bài trước + 2 từ Baseline/TOP).</p>
+      <label class="set-row"><span>🎯 Mục tiêu mỗi ngày</span>
+        <select class="input" id="set-goal"><option value="1">1 bài / ngày (~20 phút)</option><option value="2">2 bài / ngày (~40 phút)</option><option value="3">3 bài / ngày (~60 phút)</option></select></label>
+      <label class="set-row check"><input type="checkbox" id="set-autoplay"> <span>Tự đọc từ khi hiện thẻ</span></label>
+      <label class="set-row check"><input type="checkbox" id="set-sounds"> <span>Âm thanh đúng / sai</span></label>
+      <button class="btn primary small" id="set-close">Xong</button>
+    </div>
+  </div>
+
+  <!-- ============ CHI TIẾT TỪ (hộp thoại) ============ -->
+  <div class="modal hidden" id="detail-modal">
+    <div class="modal-box detail">
+      <div class="detail-head">
+        <div>
+          <div class="d-word" id="d-word"></div>
+          <div class="d-ipa" id="d-ipa"></div>
+        </div>
+        <div class="d-sound">
+          <button class="icon-btn" id="d-speak" title="Nghe">🔊</button>
+          <button class="icon-btn" id="d-slow" title="Nghe chậm">🐢</button>
+        </div>
+      </div>
+      <div class="d-meaning" id="d-meaning"></div>
+      <div id="d-body"></div>
+      <div class="row-gap">
+        <button class="btn soft small" id="d-refresh">🔄 Lấy lại</button>
+        <button class="btn soft small" id="d-edit">✏️ Sửa</button>
+        <button class="btn primary small" id="d-close">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SỬA TỪ (hộp thoại) ============ -->
+  <div class="modal hidden" id="edit-modal">
+    <div class="modal-box">
+      <div class="big">✏️ Sửa từ</div>
+      <input class="input" id="edit-word" placeholder="Từ">
+      <input class="input" id="edit-meaning" placeholder="Nghĩa">
+      <input class="input" id="edit-note" placeholder="Ghi chú">
+      <select class="input" id="edit-topic"></select>
+      <div class="row-gap">
+        <button class="btn danger small" id="edit-delete">🗑️ Xoá</button>
+        <button class="btn soft small" id="edit-cancel">Huỷ</button>
+        <button class="btn primary small" id="edit-save">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/enrich.js"></script>
+<script src="js/srs.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/study.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/topicexam.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
