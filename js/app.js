@@ -71,6 +71,7 @@ function renderHome() {
   $('#mascot-text').textContent = total ? MASCOT_LINES[Math.floor(Math.random() * MASCOT_LINES.length)]
                                         : 'Chào anh! Cho em ăn file Excel đi, em đói từ vựng quá 🐸🍽️';
 
+  $('#btn-builtin-home').classList.toggle('hidden', !!topics.length);
   const list = $('#topic-list');
   if (!topics.length) { list.innerHTML = '<div class="empty">Chưa có chủ đề nào</div>'; return; }
   list.innerHTML = topics.map((t, i) => {
@@ -156,6 +157,23 @@ async function handleFiles(fileList) {
   }
   renderAdd();
 }
+
+// Bộ từ chuẩn đi kèm trang web (data/TuVung_UP.xlsx). Nạp lại nhiều lần chỉ thêm từ mới, không mất tiến độ.
+async function loadBuiltin() {
+  go('add');
+  const box = $('#import-result');
+  box.innerHTML = '<div class="result">⏳ Đang tải bộ từ chuẩn...</div>';
+  try {
+    const res = await fetch('data/TuVung_UP.xlsx', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    await handleFiles([new File([blob], 'TuVung_UP.xlsx')]);
+  } catch (e) {
+    box.innerHTML = '<div class="result err">⚠️ Không tải được bộ từ chuẩn. Nút này chỉ chạy khi mở app qua link web; khi mở file trên máy, anh chọn file Excel ở ô phía trên nhé.</div>';
+  }
+}
+$('#btn-builtin').addEventListener('click', loadBuiltin);
+$('#btn-builtin-home').addEventListener('click', loadBuiltin);
 
 // ---------- Chi tiết chủ đề ----------
 function renderTopic() {
