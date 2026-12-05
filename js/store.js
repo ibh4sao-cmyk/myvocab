@@ -100,9 +100,11 @@ const Store = (() => {
   function lessonData() { return db.lessons || (db.lessons = {}); }
   function rewardData() { return db.rewards || (db.rewards = { items: [], chests: [], badges: [] }); }
   function examData() { return db.exams || (db.exams = {}); }
+  /** Mã riêng của máy này (không xuất đi) – để cộng XP của từng máy khi đồng bộ */
+  function deviceId() { let d = localStorage.getItem('myvocab.device'); if (!d) { d = 'd' + uid(); localStorage.setItem('myvocab.device', d); } return d; }
   function setLast(topicId) { db.lastTopic = topicId; save(); }
   function getLast() { return db.lastTopic; }
 
   return { save, topics, getTopic, ensureTopic, renameTopic, deleteTopic, findTopicByName,
-           wordsOf, allWords, getWord, upsertWord, updateWord, deleteWord, markWrong, stats, settings, setSetting, today, daily, lessonData, rewardData, examData, setLast, getLast };
+           wordsOf, allWords, getWord, upsertWord, updateWord, deleteWord, markWrong, stats, settings, setSetting, today, daily, lessonData, rewardData, examData, _raw: () => db, deviceId, setLast, getLast };
 })();

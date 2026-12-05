@@ -222,8 +222,11 @@ const Rewards = (() => {
   // ---------- Cộng XP & kiểm tra mốc ----------
   function addXP(n, src) {
     if (!n) return;
-    const st = Store.stats(), before = st.xp || 0;
-    st.xp = before + n;
+    const st = Store.stats(), before = st.xp || 0, dev = Store.deviceId();
+    st.xpBy = st.xpBy || {};
+    if (!Object.keys(st.xpBy).length && before) st.xpBy[dev] = before;      // dữ liệu cũ
+    st.xpBy[dev] = (st.xpBy[dev] || 0) + n;
+    st.xp = Object.values(st.xpBy).reduce((a, b) => a + b, 0);
     Store.save();
     const lb = levelOf(before), la = levelOf(st.xp);
     allItems().filter(it => it.at > before && it.at <= st.xp).forEach(it => {

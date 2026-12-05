@@ -291,6 +291,22 @@
         <select class="input" id="set-goal"><option value="1">1 bài / ngày (~20 phút)</option><option value="2">2 bài / ngày (~40 phút)</option><option value="3">3 bài / ngày (~60 phút)</option></select></label>
       <label class="set-row check"><input type="checkbox" id="set-autoplay"> <span>Tự đọc từ khi hiện thẻ</span></label>
       <label class="set-row check"><input type="checkbox" id="set-sounds"> <span>Âm thanh đúng / sai</span></label>
+      <div class="sync-box">
+        <div class="big">🔄 Đồng bộ điện thoại ⇄ máy tính</div>
+        <p class="muted small-note">Máy đã học: bấm <b>Xuất</b>, gửi file hoặc mã sang máy kia (Zalo, email, OneDrive...). Máy kia: bấm <b>Nhập</b>. Dữ liệu được <b>gộp</b>, không mất tiến độ của máy nào.</p>
+        <div class="sync-grid">
+          <button class="btn soft small" id="sync-export">📤 Xuất file</button>
+          <button class="btn soft small" id="sync-copy">📋 Sao chép mã</button>
+          <label class="btn soft small" for="sync-file">📥 Nhập file<input type="file" id="sync-file" accept=".json,application/json,text/plain" hidden></label>
+          <button class="btn soft small" id="sync-paste-open">📝 Dán mã</button>
+        </div>
+        <textarea class="input hidden" id="sync-code" rows="3" readonly></textarea>
+        <div class="hidden" id="sync-paste-box">
+          <textarea class="input" id="sync-paste" rows="3" placeholder="Dán mã MV1:... vào đây"></textarea>
+          <button class="btn primary small" id="sync-paste-go">🔄 Gộp tiến độ</button>
+        </div>
+        <div class="muted small-note" id="sync-info"></div>
+      </div>
       <button class="btn primary small" id="set-close">Xong</button>
     </div>
   </div>
@@ -347,6 +363,7 @@
 <script src="js/progress.js"></script>
 <script src="js/rewards.js"></script>
 <script src="js/topicexam.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

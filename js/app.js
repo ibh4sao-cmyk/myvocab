@@ -345,11 +345,16 @@ $('#btn-settings').addEventListener('click', () => {
   $('#set-autoplay').checked = st.autoPlay;
   $('#set-sounds').checked = st.sounds !== false;
   $('#set-goal').value = st.dailyGoal || 1;
-  $('#settings-modal').classList.remove('hidden');
+  $('#settings-modal').classList.remove('hidden'); Sync.renderInfo();
 });
 $('#set-autoplay').addEventListener('change', e => Store.setSetting('autoPlay', e.target.checked));
 $('#set-sounds').addEventListener('change', e => Store.setSetting('sounds', e.target.checked));
 $('#set-goal').addEventListener('change', e => Store.setSetting('dailyGoal', +e.target.value));
+$('#sync-export').addEventListener('click', () => Sync.exportFile());
+$('#sync-copy').addEventListener('click', () => Sync.copyCode());
+$('#sync-file').addEventListener('change', async e => { await Sync.importFile(e.target.files[0]); e.target.value = ''; });
+$('#sync-paste-open').addEventListener('click', () => { $('#sync-paste-box').classList.toggle('hidden'); $('#sync-paste').focus(); });
+$('#sync-paste-go').addEventListener('click', () => Sync.importText($('#sync-paste').value));
 $('#set-close').addEventListener('click', () => { $('#settings-modal').classList.add('hidden'); renderHome(); });
 $('#settings-modal').addEventListener('click', e => { if (e.target.id === 'settings-modal') { $('#settings-modal').classList.add('hidden'); renderHome(); } });
 

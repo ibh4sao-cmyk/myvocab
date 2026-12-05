@@ -335,3 +335,8 @@ body{background:radial-gradient(800px 360px at 110% -10%, #E3F7EC 0%, transparen
 .exam-card{border:2px dashed #FCD34D;background:#FFFBEB}
 .exam-card.done{border-style:solid;border-color:#10B981;background:#ECFDF5}
 .ex-stars{text-align:center;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:12px;padding:8px;margin-bottom:10px;font-size:14px}
+.sync-box{margin:14px 0 6px;padding:12px;border-radius:16px;background:#F0FDF4;border:1px solid #D1FAE5}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sync-grid .btn{margin:0;text-align:center;cursor:pointer}
+#sync-paste-box .btn{margin-top:6px}
+#settings-modal .modal-box{max-height:90vh;overflow-y:auto}
