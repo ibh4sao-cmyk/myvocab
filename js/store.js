@@ -15,7 +15,9 @@ const Store = (() => {
       return db0;
     } catch (e) { console.error(e); return empty(); }
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  const saveHooks = [];
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); saveHooks.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }
+  function onSave(f) { saveHooks.push(f); }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const norm = s => String(s || '').trim().toLowerCase();
 
@@ -106,5 +108,5 @@ const Store = (() => {
   function getLast() { return db.lastTopic; }
 
   return { save, topics, getTopic, ensureTopic, renameTopic, deleteTopic, findTopicByName,
-           wordsOf, allWords, getWord, upsertWord, updateWord, deleteWord, markWrong, stats, settings, setSetting, today, daily, lessonData, rewardData, examData, _raw: () => db, deviceId, setLast, getLast };
+           wordsOf, allWords, getWord, upsertWord, updateWord, deleteWord, markWrong, stats, settings, setSetting, today, daily, lessonData, rewardData, examData, _raw: () => db, deviceId, onSave, setLast, getLast };
 })();

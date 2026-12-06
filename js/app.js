@@ -345,12 +345,17 @@ $('#btn-settings').addEventListener('click', () => {
   $('#set-autoplay').checked = st.autoPlay;
   $('#set-sounds').checked = st.sounds !== false;
   $('#set-goal').value = st.dailyGoal || 1;
-  $('#settings-modal').classList.remove('hidden'); Sync.renderInfo();
+  $('#settings-modal').classList.remove('hidden'); Sync.renderInfo(); Cloud.render();
 });
 $('#set-autoplay').addEventListener('change', e => Store.setSetting('autoPlay', e.target.checked));
 $('#set-sounds').addEventListener('change', e => Store.setSetting('sounds', e.target.checked));
 $('#set-goal').addEventListener('change', e => Store.setSetting('dailyGoal', +e.target.value));
 $('#sync-export').addEventListener('click', () => Sync.exportFile());
+$('#cloud-pill').addEventListener('click', () => Cloud.openLogin());
+$('#cloud-login').addEventListener('click', () => Cloud.login($('#cloud-name').value));
+$('#cloud-name').addEventListener('keydown', e => { if (e.key === 'Enter') Cloud.login($('#cloud-name').value); });
+$('#cloud-sync-now').addEventListener('click', () => Cloud.sync(true));
+$('#cloud-logout').addEventListener('click', () => Cloud.logout());
 $('#sync-copy').addEventListener('click', () => Sync.copyCode());
 $('#sync-file').addEventListener('change', async e => { await Sync.importFile(e.target.files[0]); e.target.value = ''; });
 $('#sync-paste-open').addEventListener('click', () => { $('#sync-paste-box').classList.toggle('hidden'); $('#sync-paste').focus(); });
@@ -464,3 +469,4 @@ $('#screen-stats').addEventListener('click', e => { const c = e.target.closest('
 
 // ---------- Khởi động ----------
 go('home');
+Cloud.init();

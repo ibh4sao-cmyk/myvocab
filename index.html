@@ -21,10 +21,11 @@
   <!-- ============ TRANG CHỦ ============ -->
   <section class="screen" id="screen-home">
     <div class="top">
-      <span class="pill streak" title="Chuỗi ngày học">🔥 <span id="streak">0</span> ngày</span>
+      <span class="top-left"><span class="pill streak" title="Chuỗi ngày học">🔥 <span id="streak">0</span></span>
+      <button class="pill cloud hidden" id="cloud-pill"></button></span>
       <span class="top-right">
         <span class="pill lvl" id="lvl" data-go="closet" title="Cấp độ"></span>
-        <span class="pill xp" title="Điểm kinh nghiệm">⭐ <span id="xp">0</span> XP</span>
+        <span class="pill xp" title="Điểm kinh nghiệm">⭐ <span id="xp">0</span></span>
         <button class="pill gear" id="btn-settings" title="Cài đặt">⚙️</button>
       </span>
     </div>
@@ -291,8 +292,21 @@
         <select class="input" id="set-goal"><option value="1">1 bài / ngày (~20 phút)</option><option value="2">2 bài / ngày (~40 phút)</option><option value="3">3 bài / ngày (~60 phút)</option></select></label>
       <label class="set-row check"><input type="checkbox" id="set-autoplay"> <span>Tự đọc từ khi hiện thẻ</span></label>
       <label class="set-row check"><input type="checkbox" id="set-sounds"> <span>Âm thanh đúng / sai</span></label>
+      <div class="sync-box cloud-box">
+        <div class="big">☁️ Tự đồng bộ</div>
+        <div class="muted small-note" id="cloud-status"></div>
+        <div class="cloud-row hidden" id="cloud-login-row">
+          <input class="input" id="cloud-name" placeholder="Tên đăng nhập, ví dụ: linh-ech" autocomplete="off" autocapitalize="none">
+          <button class="btn primary small" id="cloud-login">Đăng nhập</button>
+        </div>
+        <div class="cloud-row hidden" id="cloud-user-row">
+          <button class="btn soft small" id="cloud-sync-now">🔄 Đồng bộ ngay</button>
+          <button class="btn soft small" id="cloud-logout">Đăng xuất</button>
+        </div>
+        <p class="muted small-note">Không cần mật khẩu: ai biết đúng tên cũng xem được tiến độ, nên chọn tên khó đoán một chút.</p>
+      </div>
       <div class="sync-box">
-        <div class="big">🔄 Đồng bộ điện thoại ⇄ máy tính</div>
+        <div class="big">🔄 Đồng bộ thủ công / sao lưu</div>
         <p class="muted small-note">Máy đã học: bấm <b>Xuất</b>, gửi file hoặc mã sang máy kia (Zalo, email, OneDrive...). Máy kia: bấm <b>Nhập</b>. Dữ liệu được <b>gộp</b>, không mất tiến độ của máy nào.</p>
         <div class="sync-grid">
           <button class="btn soft small" id="sync-export">📤 Xuất file</button>
@@ -364,6 +378,8 @@
 <script src="js/rewards.js"></script>
 <script src="js/topicexam.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/cloud-config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

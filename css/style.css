@@ -340,3 +340,12 @@ body{background:radial-gradient(800px 360px at 110% -10%, #E3F7EC 0%, transparen
 .sync-grid .btn{margin:0;text-align:center;cursor:pointer}
 #sync-paste-box .btn{margin-top:6px}
 #settings-modal .modal-box{max-height:90vh;overflow-y:auto}
+.top-left{display:flex;gap:6px;align-items:center}
+.pill.cloud{background:#EFF6FF;color:#1D4ED8;font-weight:800;cursor:pointer;border:0}
+.pill.cloud.off{background:#F3F4F6;color:#374151}
+.pill.cloud.err{background:#FEF2F2;color:#B91C1C}
+.cloud-box{background:#EFF6FF;border-color:#DBEAFE}
+.cloud-row{display:flex;gap:8px;margin:8px 0}
+.cloud-row .input{flex:1;margin:0}
+.cloud-row .btn{margin:0;white-space:nowrap}
+#screen-home .top .pill{white-space:nowrap}
